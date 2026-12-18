@@ -1,0 +1,10 @@
+{
+  "networks": [
+    {
+      "name": "warrant_desk"
+    }
+  ],
+  "actions": {
+    "version": 1
+  }
+}

@@ -1,0 +1,83 @@
+{
+  "brand": "Warrant Desk",
+  "networks": [
+    {
+      "name": "warrant_desk",
+      "front_man": "warrant_desk",
+      "hocon": "./warrant_desk.network.json",
+      "description": "Write, check and revoke signed permission slips for AI agents, and pay a demo till with one.",
+      "tags": [
+        "agentified-website",
+        "agent-authorisation",
+        "warrants"
+      ],
+      "sample_queries": [
+        "What can I authorise on this page, and what are the limits?",
+        "Give Mira 60,000 won at Marrow Market, one purchase, valid until tomorrow.",
+        "Check the warrant in my ledger at Marrow Market and tell me why it passes or fails.",
+        "Pay the basket with my grocery warrant.",
+        "Revoke my grocery warrant.",
+        "Can you book me a flight to Tokyo?"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Local agents and page-local actions only."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "warrant_desk",
+    "front_man": "warrant_desk",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "theme": {
+    "primary": "#0f766e"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "warrant_desk",
+        "front_man": "warrant_desk",
+        "aliases": [
+          "warrant_desk",
+          "warrant-desk"
+        ],
+        "url": "warrant_desk"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "get_desk_state",
+      "issue_warrant",
+      "verify_warrant",
+      "revoke_warrant",
+      "pay_with_warrant"
+    ]
+  }
+}

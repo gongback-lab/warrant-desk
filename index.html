@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Warrant Desk: signed, portable permission slips for AI agents. You choose what an agent may do, at which shop, up to how much, until when — and any shop can check it in the browser.">
+    <title>Warrant Desk · permission slips for AI agents</title>
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="styles.css">
+    <script type="module" src="app.js"></script>
+    <script type="module" src="site.js"></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="brand" href="#top">Warrant <span>Desk</span></a>
+      <nav aria-label="Main">
+        <a href="#issue">Write one</a>
+        <a href="#till">The till</a>
+        <a href="#ledger">Your ledger</a>
+        <a href="#assistant">Ask</a>
+        <a href="#developers">For developers</a>
+      </nav>
+    </header>
+
+    <main id="top">
+      <section class="hero">
+        <p class="eyebrow">An open agentic website for the Open Agentic Web Challenge</p>
+        <h1>Your agent can act.<br>Only you can authorise.</h1>
+        <p class="lead">A <strong>warrant</strong> is a permission slip you sign in your own browser: which agent, which shop, how much, until when, once or again. The shop checks it by itself — no account, no phone call, no server of ours.</p>
+        <p class="hero-note">Everything on this page runs here, in this tab. Keys are made in your browser and never uploaded.</p>
+        <div class="steps">
+          <div><span>1</span><p><strong>Write it.</strong> Pick an agent and a shop, set a limit and an expiry.</p></div>
+          <div><span>2</span><p><strong>Sign it.</strong> Your browser signs with a key only it holds. You get a line of text.</p></div>
+          <div><span>3</span><p><strong>Spend it.</strong> The shop checks the signature, the limit, the date and the replay, then charges.</p></div>
+        </div>
+      </section>
+
+      <section id="issue" class="panel" aria-labelledby="issue-heading">
+        <h2 id="issue-heading">1 · Write a warrant</h2>
+        <p class="section-note">The form is the page's own. The assistant further down fills it the same way, through the same rules.</p>
+        <form id="issue-form" class="issue-form" autocomplete="off">
+          <label class="field"><span>Agent</span>
+            <select name="agentId" required>
+              <option value="mira.shopping">Mira · shopping agent — groceries and household goods</option>
+              <option value="wander.travel">Wander · travel agent — seats, rooms and tickets</option>
+              <option value="desk.assistant">Desk assistant — errands from this page</option>
+            </select>
+          </label>
+          <label class="field"><span>Merchant</span>
+            <select name="merchantOrigin" required>
+              <option value="https://marrow-market.example">Marrow Market — bread, oil, coffee</option>
+              <option value="https://little-oven.example">Little Oven Pizza — dinner, pickup or delivery</option>
+              <option value="https://tidewhistle.example">Tidewhistle Guesthouse — rooms by the night</option>
+            </select>
+          </label>
+          <label class="field"><span>Most it may spend</span>
+            <input name="amountKrw" type="number" inputmode="numeric" min="1" max="500000" step="500" value="60000" required>
+            <small>Korean won, 1 to 500,000 in this demo.</small>
+          </label>
+          <label class="field"><span>Valid for</span>
+            <select name="durationHours" required>
+              <option value="1">1 hour</option>
+              <option value="4">4 hours</option>
+              <option value="24" selected>1 day</option>
+              <option value="72">3 days</option>
+              <option value="168">7 days</option>
+              <option value="720">30 days</option>
+            </select>
+          </label>
+          <label class="field field-wide"><span>Note for the merchant</span>
+            <input name="label" type="text" maxlength="80" placeholder="Groceries for the week">
+          </label>
+          <label class="checkline field-wide"><input name="singleUse" type="checkbox" checked> One purchase only — spend the warrant's ID the first time it is accepted</label>
+          <div class="field-wide button-row">
+            <button type="submit" class="primary">Sign in this browser</button>
+            <span id="issue-note" class="field-note" role="status"></span>
+          </div>
+        </form>
+        <p id="key-state" class="key-state"><span class="pill pill-wait">Not created yet</span> Your key is made in this browser the first time you sign, and is never uploaded.</p>
+        <div id="issued"></div>
+      </section>
+
+      <section id="till" aria-labelledby="till-heading" class="panel">
+        <h2 id="till-heading">2 · The till checks it</h2>
+        <div id="till-body"></div>
+        <div id="till-result" class="till-result" aria-live="polite"></div>
+        <div id="receipt"></div>
+      </section>
+
+      <section id="ledger" class="panel" aria-labelledby="ledger-heading">
+        <h2 id="ledger-heading">3 · Your ledger</h2>
+        <p class="section-note">Everything you have signed in this browser, and what each one is worth now. Revoking takes effect the next time a shop checks it.</p>
+        <div id="ledger"></div>
+      </section>
+
+      <section id="assistant" class="assistant" aria-labelledby="assistant-heading">
+        <h2 id="assistant-heading">Ask the desk</h2>
+        <p>Tell it what you want in your own words — “give Mira 60,000 won at Marrow Market until tomorrow, one purchase” — and it drafts the warrant, asks you to confirm, signs it and hands you the text. It can also check a warrant the way the till does, and revoke one.</p>
+        <p class="assistant-note">Your messages and this page's data go to the LLM provider you choose in the settings below. Anything that cannot be undone is confirmed with you first. The assistant cannot sign anything you have not seen.</p>
+        <p id="assistant-status" role="status">Connecting the assistant… If this message stays, the assistant could not load. You can still use the page directly.</p>
+        <div id="agent-app">
+          <div data-ns-slot="header"></div>
+          <div class="assistant-panels">
+            <div data-ns-slot="chat"></div>
+            <div data-ns-slot="agents"></div>
+          </div>
+          <div data-ns-slot="settings"></div>
+        </div>
+      </section>
+
+      <section id="developers" class="panel" aria-labelledby="developers-heading">
+        <h2 id="developers-heading">For developers</h2>
+        <p class="section-note">The warrant format and the checker are one small, dependency-free module. Any shop can verify a warrant, offline, in a few lines — and this site's agent network can be called by any other agentic site.</p>
+<pre><code>import { verifyWarrant } from "./warrant.js";
+
+const result = await verifyWarrant(token, {
+  merchant: "https://marrow-market.example",
+  action: "purchase",
+  amount: 42500,          // what the basket costs now
+  consumed: mySpentIds,   // warrant IDs this till has already accepted
+  revoked: myRevocationList,
+});
+if (result.verdict === "valid") charge(result.summary.amountKrw);</code></pre>
+        <ul class="fact-list">
+          <li><strong>Format</strong> — compact JWS (RFC 7515), ES256 only. A token that names another algorithm is refused, which is how signed documents get forged.</li>
+          <li><strong>Identity</strong> — the issuer's key is named by its RFC 7638 thumbprint, so the name is derived from the key and cannot be claimed by another.</li>
+          <li><strong>Minted here</strong> — the private key is created non-extractable in this browser; signing happens in Web Crypto, and the key never leaves.</li>
+          <li><strong>Agent network</strong> — <code>agent-manifest.json</code> and <code>warrant_desk.network.json</code> describe the assistants on this page, so another agentic site can load and run them after its visitor agrees.</li>
+          <li><strong>Open source</strong> — MIT licensed. The network file, instructions and all, is public by design.</li>
+        </ul>
+        <p class="muted small">Demo boundaries: the merchants are stand-ins and no money moves. Revocations and spent IDs live in this browser; a real issuer would publish them at an origin the merchant can fetch. A merchant that sees a warrant from a key it does not pin is trusting the key in the token — pinning is what turns that into an identity.</p>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <p>Warrant Desk · a demonstration for the Open Agentic Web Challenge, built on the Worldwide Agentic Web MVP profile 0.3.</p>
+      <p class="muted small">Task by h · <span id="footer-year"></span> · No accounts, no servers, no tracking.</p>
+    </footer>
+  </body>
+</html>

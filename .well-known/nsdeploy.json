@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "warrant_desk",
+      "front_man": "warrant_desk",
+      "aliases": [
+        "warrant_desk",
+        "warrant-desk"
+      ],
+      "url": "warrant_desk"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}
