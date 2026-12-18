@@ -362,6 +362,17 @@ test("the front agent can hand a payment to the till agent, which owns the actio
   assert.ok(!tillTable.toolByName.has("website_issue_warrant"));
 });
 
+test("the demonstration button fills the basket, signs a warrant and checks it", async () => {
+  const page = freshPage();
+  const result = await App.runDemonstration();
+  assert.equal(result.verdict, "valid");
+  assert.deepEqual(result.checks.filter((check) => check.status !== "pass"), []);
+  const state = page.getState();
+  assert.equal(state.checkout.totalKrw, 21800);
+  assert.equal(state.warrants.length, 1);
+  assert.equal(state.warrants[0].status, "active", "The demonstration must not pay: the last press is the visitor's.");
+});
+
 test("the front agent runs a turn on the scripted model inside the call budget", async (t) => {
   freshPage();
   const loaded = await SiteTest.load();

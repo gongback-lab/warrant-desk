@@ -28,6 +28,10 @@
         <h1>Your agent can act.<br>Only you can authorise.</h1>
         <p class="lead">A <strong>warrant</strong> is a permission slip you sign in your own browser: which agent, which shop, how much, until when, once or again. The shop checks it by itself — no account, no phone call, no server of ours.</p>
         <p class="hero-note">Everything on this page runs here, in this tab. Keys are made in your browser and never uploaded.</p>
+        <div class="hero-actions">
+          <button type="button" id="run-demo" class="primary">Run the 30-second demonstration</button>
+          <span id="run-demo-note" class="field-note" role="status">Fills the basket, signs a warrant and checks it at the till. Nothing is charged until you press Pay.</span>
+        </div>
         <div class="steps">
           <div><span>1</span><p><strong>Write it.</strong> Pick an agent and a shop, set a limit and an expiry.</p></div>
           <div><span>2</span><p><strong>Sign it.</strong> Your browser signs with a key only it holds. You get a line of text.</p></div>
@@ -36,7 +40,7 @@
       </section>
 
       <section id="issue" class="panel" aria-labelledby="issue-heading">
-        <h2 id="issue-heading">1 · Write a warrant</h2>
+        <h2 id="issue-heading">1 · Write a warrant <span class="role">you · the person</span></h2>
         <p class="section-note">The form is the page's own. The assistant further down fills it the same way, through the same rules.</p>
         <form id="issue-form" class="issue-form" autocomplete="off">
           <label class="field"><span>Agent</span>
@@ -81,14 +85,14 @@
       </section>
 
       <section id="till" aria-labelledby="till-heading" class="panel">
-        <h2 id="till-heading">2 · The till checks it</h2>
+        <h2 id="till-heading">2 · The till checks it <span class="role role-shop">the shop · the merchant</span></h2>
         <div id="till-body"></div>
         <div id="till-result" class="till-result" aria-live="polite"></div>
         <div id="receipt"></div>
       </section>
 
       <section id="ledger" class="panel" aria-labelledby="ledger-heading">
-        <h2 id="ledger-heading">3 · Your ledger</h2>
+        <h2 id="ledger-heading">3 · Your ledger <span class="role">you · the person</span></h2>
         <p class="section-note">Everything you have signed in this browser, and what each one is worth now. Revoking takes effect the next time a shop checks it.</p>
         <div id="ledger"></div>
       </section>

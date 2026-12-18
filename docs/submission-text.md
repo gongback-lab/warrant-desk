@@ -33,6 +33,39 @@ The assistant does the same work in words: "give Mira 60,000 won at Marrow Marke
 It drafts the warrant, the page asks the person to confirm the agent, merchant, limit, expiry and
 single use, and only then does anything get signed — because the model never holds the key.
 
+A **Run the 30-second demonstration** button does the whole loop with real operations — fill the
+basket, sign a warrant, run every check — and stops before paying, so the last press is the
+visitor's. The page also labels both sides of the flow, *you · the person* and *the shop · the
+merchant*, so one reader can follow both roles.
+
+## Security, which this challenge cares about
+
+- **No key in the page.** The visitor's model key goes only to the router they chose. There are no
+  provider keys in the site, its files or its scripts; the organizers' own check (`page.key`)
+  tests exactly this, and the site has nothing to find.
+- **The model cannot sign.** Signing happens in Web Crypto with a non-extractable key; the agent can
+  only propose, and the browser asks the person first with the real details, after running the
+  site's own validation.
+- **Algorithm confusion is closed.** `alg` must be ES256. `none`, `HS*` and `RS*` are refused and
+  reported as a failed check.
+- **Identity is derived, not claimed.** The key is named by its RFC 7638 thumbprint; a token whose
+  key ID does not match its key fails, and a merchant may pin an issuer thumbprint.
+- **Replay is bookkept, not hoped for.** A single-use warrant's ID is spent at the merchant that
+  accepted it, and the check says where and when it was spent.
+- **Fail closed.** Anything unreadable, expired, over-limit, revoked or meant for another shop ends
+  as `invalid` with the reasons listed — never as a partial success.
+- **No injection surface.** Tool results are treated as data, the page renders its own text, and no
+  third-party script runs on it.
+
+## Community contribution
+
+`warrant.js` is written to be lifted out: no dependencies, no build step, the same file in a browser
+and in Node 22, and twelve named checks any checkout can call in six lines. The warrant format, the
+limits and the honest gaps are written down in the README, and the whole thing is MIT so another
+project can copy it rather than re-derive it. The network is published at
+`https://gongback-lab.github.io/warrant-desk/warrant_desk`, so any other agentic site can load the
+desk's agents — including the checking agent — and run them in its own visitor's browser.
+
 ## How we built it
 
 - **`warrant.js`** — one dependency-free module: base64url, RFC 7638 thumbprints, ES256 signing and
@@ -66,7 +99,7 @@ single use, and only then does anything get signed — because the model never h
 
 ## Accomplishments
 
-- 12 named checks, each with a reason a person can read, and 28 tests on the real runtime with a
+- 12 named checks, each with a reason a person can read, and 29 tests on the real runtime with a
   scripted model — no LLM key needed to test.
 - A permission model that fits in a text message: one line, checkable offline, spendable once.
 - The smallest useful split of agents by permission rather than by department.

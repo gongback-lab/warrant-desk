@@ -883,6 +883,58 @@ export const App = {
   page: new WarrantDeskPage(),
   view: null,
 
+  /**
+   * Walk a visitor through the whole loop with real operations: fill the basket, sign a
+   * warrant, check it at the till. It stops before paying, so the last press is the
+   * visitor's own.
+   *
+   * :return: The verification result, or null when the page could not run it.
+   */
+  async runDemonstration() {
+    const note = typeof document === "undefined" ? null : document.getElementById("run-demo-note");
+    const merchant = MERCHANTS[0].origin;
+    App.page.setMerchant(merchant);
+    App.page.setQuantity("sourdough", 1);
+    App.page.setQuantity("coffee", 1);
+    const issued = await App.page.issueWarrant({
+      agentId: "mira.shopping",
+      merchantOrigin: merchant,
+      amountKrw: 60000,
+      durationHours: 24,
+      singleUse: true,
+      label: "Groceries for the week",
+    });
+    if (!issued.ok) {
+      if (note) {
+        note.textContent = issued.reason;
+        note.className = "field-note refusal";
+      }
+      return null;
+    }
+    if (App.view) {
+      App.view.renderIssued();
+      App.view.renderLedger();
+      App.view.renderKey();
+      App.view.renderTill();
+      const field = document.getElementById("till-token");
+      if (field) {
+        field.value = issued.token;
+      }
+    }
+    const verified = await App.page.verifyWarrant({ token: issued.token, merchantOrigin: merchant });
+    if (App.view) {
+      App.view.renderChecks(verified);
+    }
+    if (note) {
+      note.textContent = "Basket filled, warrant signed, every check run. Press Pay at the till to spend it.";
+      note.className = "field-note ok";
+    }
+    if (typeof document !== "undefined") {
+      document.getElementById("till")?.scrollIntoView?.({ behavior: "smooth", block: "start" });
+    }
+    return verified;
+  },
+
   /** Wire the page's forms and buttons. Safe to call once the document exists. */
   init() {
     if (typeof document === "undefined") {
@@ -899,6 +951,12 @@ export const App = {
     const year = document.getElementById("footer-year");
     if (year) {
       year.textContent = String(new Date().getFullYear());
+    }
+    const demo = document.getElementById("run-demo");
+    if (demo) {
+      demo.addEventListener("click", async () => {
+        await App.runDemonstration();
+      });
     }
     const form = document.getElementById("issue-form");
     if (form) {

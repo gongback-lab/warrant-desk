@@ -1,9 +1,10 @@
 # Demo script — 2 minutes, one take, the product's own screen
 
 Rules the video has to meet: under 2 minutes, browser footage of the project running, and the
-entrant explaining it in their own voice (the overview says no AI-generated voice; the rules say
-the video should include the entrant explaining the project). No slides: the guidelines ask for
-the project working, not screenshots of it.
+entrant explaining it (the overview says no AI-generated voice; the rules say the video should
+include the entrant explaining the project). No slides: the guidelines ask for the project working,
+not screenshots of it. The organizers' FAQ allows **narration in another language with English
+subtitles**, or a voice-over tool and AI dubbing — but the site on screen must be the real one.
 
 Before recording: open https://gongback-lab.github.io/warrant-desk/ in a fresh window, set the
 till to 1 × coffee beans and 1 × sourdough (₩21,800), and sign one warrant you can throw away.
