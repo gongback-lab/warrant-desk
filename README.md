@@ -134,6 +134,7 @@ PASS  L1  links.read          PASS  N7  network.model        PASS  R1  runtime.r
 
 The page pass (`P1`–`P6`) needs Chrome; run it with
 `node conformance/check_site.mjs https://gongback-lab.github.io/warrant-desk/`.
+The raw output is kept in [`docs/conformance.md`](docs/conformance.md).
 
 ## Honest limits
 
