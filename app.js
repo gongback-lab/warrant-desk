@@ -155,6 +155,34 @@ export class IssuerKey {
   }
 
   /**
+   * Load the browser's key if it already exists, without making one.
+   *
+   * :return: The same shape as ensure(), or null when this browser has no key yet.
+   */
+  async peek() {
+    if (this.cache) {
+      return this.cache;
+    }
+    const database = await IssuerKey.openDatabase();
+    if (!database) {
+      return null;
+    }
+    const record = await IssuerKey.readRecord(database, KEY_DB_STORE);
+    if (!record || !record.publicJwk) {
+      return null;
+    }
+    this.cache = {
+      privateKey: record.privateKey,
+      publicJwk: record.publicJwk,
+      fingerprint: await keyThumbprint(record.publicJwk),
+      createdAt: record.createdAt,
+      persisted: true,
+    };
+    this.persisted = true;
+    return this.cache;
+  }
+
+  /**
    * Load the browser's key, or make the first one.
    *
    * :return: {publicJwk, fingerprint, createdAt, persisted}.
@@ -862,6 +890,12 @@ export const App = {
     }
     App.view = new WarrantDeskView(App.page);
     App.view.renderAll();
+    // Show the key this browser already holds, if it holds one.
+    App.page.key.peek().then(() => {
+      if (App.view) {
+        App.view.renderKey();
+      }
+    }).catch(() => {});
     const year = document.getElementById("footer-year");
     if (year) {
       year.textContent = String(new Date().getFullYear());
