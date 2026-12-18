@@ -241,6 +241,7 @@ button.secondary:hover { border-color: var(--accent); color: var(--accent-dark);
 .till-item input { width: 84px; text-align: right; }
 .till-name { font-size: 0.95rem; }
 .till-total { font-size: 1.05rem; }
+.till-note-strong { color: var(--bad); font-weight: 600; margin-top: 10px; }
 
 .till-result { margin-top: 18px; }
 .verdict {

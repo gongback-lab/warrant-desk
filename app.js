@@ -700,6 +700,26 @@ export class WarrantDeskView {
       this.renderTill();
     });
     for (const input of target.querySelectorAll("[data-item]")) {
+      // Show the new total while the visitor types, without redrawing the basket under them.
+      input.addEventListener("input", () => {
+        const total = target.querySelector(".till-total strong");
+        if (total) {
+          const merchant = this.page.checkoutLines().merchant;
+          const cart = this.page.checkout.carts[merchant.origin] || {};
+          let sum = 0;
+          for (const item of merchant.items) {
+            sum += item.unitKrw * Number(cart[item.id] || 0);
+          }
+          // Count what is typed but not yet committed, so the number follows the field.
+          const typed = Number(input.value);
+          const committed = Number(cart[input.dataset.item] || 0);
+          if (Number.isFinite(typed)) {
+            const item = merchant.items.find((entry) => entry.id === input.dataset.item);
+            sum += item.unitKrw * (typed - committed);
+          }
+          total.textContent = formatKrw(Math.max(0, sum));
+        }
+      });
       input.addEventListener("change", () => {
         this.page.setQuantity(input.dataset.item, Number(input.value));
         this.renderTill();
@@ -716,13 +736,17 @@ export class WarrantDeskView {
       const total = this.page.checkoutLines().totalKrw;
       const result = await this.page.payWithWarrant({ token: token, expectedTotalKrw: total });
       if (!result.ok) {
-        this.renderChecks({ ok: true, verdict: "invalid", checks: result.checks || [], merchantName: this.page.checkoutLines().merchant.name });
-        const box = this.byId("till-result");
-        if (box) {
-          box.innerHTML = `<p class="refusal">${WarrantDeskView.escape(result.reason)}</p>`;
-        }
+        // Show why it was refused, and every check behind the refusal.
+        this.renderChecks({
+          verdict: "invalid",
+          checks: result.checks || [],
+          merchantName: this.page.checkoutLines().merchant.name,
+          amountKrw: total,
+          note: result.reason,
+        });
         return;
       }
+      this.clearChecks();
       this.renderReceipt();
       this.renderLedger();
       this.renderTill();
@@ -791,7 +815,18 @@ export class WarrantDeskView {
     const head = verdict === "valid"
       ? `<p class="verdict verdict-ok">Valid for ${WarrantDeskView.escape(verification.merchantName || "")} · ${formatKrw(verification.amountKrw || 0)}</p>`
       : `<p class="verdict verdict-bad">Refused · ${checks.filter((check) => check.status !== "pass").length} check${checks.filter((check) => check.status !== "pass").length === 1 ? "" : "s"} failed</p>`;
-    target.innerHTML = `${head}<ul class="checks">${items}</ul>`;
+    const note = verification.note
+      ? `<p class="till-note-strong">${WarrantDeskView.escape(verification.note)}</p>`
+      : "";
+    target.innerHTML = `${note}${head}${checks.length ? `<ul class="checks">${items}</ul>` : ""}`;
+  }
+
+  /** Clear the till's answer, such as after a payment has been charged. */
+  clearChecks() {
+    const target = this.byId("till-result");
+    if (target) {
+      target.innerHTML = "";
+    }
   }
 
   /** Show the receipt of a paid basket. */
